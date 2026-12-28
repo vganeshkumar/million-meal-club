@@ -41,7 +41,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export { ApiError };
+function errorDetail(err: ApiError, fallback: string): string {
+  try {
+    return (JSON.parse(err.message) as { detail?: string }).detail ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export { ApiError, errorDetail };
 
 export const api = {
   getContent: () => request<ContentResponse>("/content"),
@@ -125,8 +133,8 @@ export const api = {
   createDonationEvent: (payload: {
     location: string;
     date: string;
-    start_time: string;
-    end_time: string;
+    start_time?: string;
+    end_time?: string;
     volunteer_id?: string;
     kind?: string;
     quantity?: number;
@@ -143,8 +151,8 @@ export const api = {
     payload: {
       location: string;
       date: string;
-      start_time: string;
-      end_time: string;
+      start_time?: string;
+      end_time?: string;
       kind?: string;
       quantity?: number;
       delivery_role?: "self" | "volunteer_needed";

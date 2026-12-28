@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, errorDetail } from "@/lib/api";
 import { AddressMapPreview } from "@/components/AddressMapPreview";
 import { KindAndQuantityFields } from "@/components/KindAndQuantityFields";
 import type { DonationEvent, PartnerCharity, VolunteerSummary } from "@/lib/types";
@@ -62,8 +62,8 @@ export function EditDonationEventModal({
       await api.updateDonationEvent(event.id, {
         location: String(data.get("location") ?? ""),
         date: String(data.get("date") ?? ""),
-        start_time: String(data.get("start_time") ?? ""),
-        end_time: String(data.get("end_time") ?? ""),
+        start_time: (data.get("start_time") as string) || undefined,
+        end_time: (data.get("end_time") as string) || undefined,
         kind: (data.get("kind") as string) || undefined,
         quantity: data.get("quantity") ? Number(data.get("quantity")) : undefined,
         delivery_role:
@@ -77,7 +77,7 @@ export function EditDonationEventModal({
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 400
-          ? "End time must be after start time."
+          ? errorDetail(err, "End time must be after start time.")
           : "Couldn't save your changes. Please try again.",
       );
     } finally {
@@ -166,7 +166,6 @@ export function EditDonationEventModal({
                 type="time"
                 name="start_time"
                 defaultValue={event.startTime}
-                required
                 className={fieldClass}
               />
             </label>
@@ -176,7 +175,6 @@ export function EditDonationEventModal({
                 type="time"
                 name="end_time"
                 defaultValue={event.endTime}
-                required
                 className={fieldClass}
               />
             </label>

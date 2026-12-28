@@ -616,8 +616,8 @@ class DynamoStore:
         donor_name: str,
         location: str,
         date: str,
-        start_time: str,
-        end_time: str,
+        start_time: str | None,
+        end_time: str | None,
         volunteer_id: str | None,
         volunteer_name: str | None,
         latitude: float | None = None,
@@ -635,11 +635,13 @@ class DynamoStore:
             "donor_name": donor_name,
             "location": location,
             "date": date,
-            "start_time": start_time,
-            "end_time": end_time,
             "status": "scheduled",
             "created_at": _now(),
         }
+        if start_time is not None:
+            item["start_time"] = start_time
+        if end_time is not None:
+            item["end_time"] = end_time
         if volunteer_id:
             item["volunteer_id"] = volunteer_id
             item["volunteer_name"] = volunteer_name
@@ -736,8 +738,8 @@ class DynamoStore:
         event_id: str,
         location: str,
         date: str,
-        start_time: str,
-        end_time: str,
+        start_time: str | None,
+        end_time: str | None,
         kind: str | None,
         quantity: int | None,
         delivery_role: str | None,
@@ -754,6 +756,8 @@ class DynamoStore:
             raise ValueError("Donation event can't be edited")
 
         optional_fields = {
+            "start_time": start_time,
+            "end_time": end_time,
             "kind": kind,
             "quantity": quantity,
             "delivery_role": delivery_role,
@@ -765,26 +769,18 @@ class DynamoStore:
         set_names = {
             "#location": "location",
             "#date": "date",
-            "#start_time": "start_time",
-            "#end_time": "end_time",
         }
         set_values = {
             ":location": location,
             ":date": date,
-            ":start_time": start_time,
-            ":end_time": end_time,
         }
         set_parts = [
             "#location = :location",
             "#date = :date",
-            "#start_time = :start_time",
-            "#end_time = :end_time",
         ]
         remove_parts = []
         item["location"] = location
         item["date"] = date
-        item["start_time"] = start_time
-        item["end_time"] = end_time
         for field, value in optional_fields.items():
             if value is not None:
                 set_names[f"#{field}"] = field
