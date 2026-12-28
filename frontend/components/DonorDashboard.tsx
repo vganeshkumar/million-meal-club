@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api, ApiError, uploadPhotos, uploadToPresignedUrl } from "@/lib/api";
+import {
+  api,
+  ApiError,
+  errorDetail,
+  uploadPhotos,
+  uploadToPresignedUrl,
+} from "@/lib/api";
 import { COUNTRIES } from "@/lib/countries";
 import { AddressMapPreview } from "@/components/AddressMapPreview";
 import { EditDonationEventModal } from "@/components/EditDonationEventModal";
@@ -400,8 +406,8 @@ function ScheduleDonationSection({
       await api.createDonationEvent({
         location: String(data.get("location") ?? ""),
         date: String(data.get("date") ?? ""),
-        start_time: String(data.get("start_time") ?? ""),
-        end_time: String(data.get("end_time") ?? ""),
+        start_time: (data.get("start_time") as string) || undefined,
+        end_time: (data.get("end_time") as string) || undefined,
         volunteer_id: (data.get("volunteer_id") as string) || undefined,
         kind: (data.get("kind") as string) || undefined,
         quantity: data.get("quantity") ? Number(data.get("quantity")) : undefined,
@@ -419,7 +425,7 @@ function ScheduleDonationSection({
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 400
-          ? "End time must be after start time."
+          ? errorDetail(err, "End time must be after start time.")
           : "Couldn't schedule that donation. Please try again.",
       );
     } finally {
@@ -464,21 +470,11 @@ function ScheduleDonationSection({
         <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3">
           <label className={labelClass}>
             Start Time
-            <input
-              type="time"
-              name="start_time"
-              required
-              className={fieldClass}
-            />
+            <input type="time" name="start_time" className={fieldClass} />
           </label>
           <label className={labelClass}>
             End Time
-            <input
-              type="time"
-              name="end_time"
-              required
-              className={fieldClass}
-            />
+            <input type="time" name="end_time" className={fieldClass} />
           </label>
         </div>
         <KindAndQuantityFields

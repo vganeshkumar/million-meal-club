@@ -94,6 +94,60 @@ def test_edit_rejects_end_time_before_start_time(client):
     assert resp.status_code == 400
 
 
+def test_create_allows_omitting_both_times(client):
+    _approve_donor(client, DONOR_EMAIL, "Share Donor")
+    sign_in_as(client, DONOR_EMAIL, "Share Donor")
+    resp = client.post(
+        "/api/donation-events",
+        json={"location": "700 Congress Ave, Austin, TX", "date": "2026-09-01"},
+    )
+    assert resp.status_code == 200
+    event = resp.json()
+    assert event["startTime"] is None
+    assert event["endTime"] is None
+
+
+def test_create_rejects_only_start_time(client):
+    _approve_donor(client, DONOR_EMAIL, "Share Donor")
+    sign_in_as(client, DONOR_EMAIL, "Share Donor")
+    resp = client.post(
+        "/api/donation-events",
+        json={
+            "location": "700 Congress Ave, Austin, TX",
+            "date": "2026-09-01",
+            "start_time": "09:00",
+        },
+    )
+    assert resp.status_code == 400
+
+
+def test_create_rejects_only_end_time(client):
+    _approve_donor(client, DONOR_EMAIL, "Share Donor")
+    sign_in_as(client, DONOR_EMAIL, "Share Donor")
+    resp = client.post(
+        "/api/donation-events",
+        json={
+            "location": "700 Congress Ave, Austin, TX",
+            "date": "2026-09-01",
+            "end_time": "11:00",
+        },
+    )
+    assert resp.status_code == 400
+
+
+def test_edit_can_clear_an_existing_time_range(client):
+    event_id = _schedule_event(client)
+    sign_in_as(client, DONOR_EMAIL, "Share Donor")
+    resp = client.patch(
+        f"/api/donation-events/{event_id}",
+        json={"location": "700 Congress Ave, Austin, TX", "date": "2026-09-01"},
+    )
+    assert resp.status_code == 200
+    event = resp.json()
+    assert event["startTime"] is None
+    assert event["endTime"] is None
+
+
 def test_created_event_has_time_range_and_geocoded_coordinates(client):
     event_id = _schedule_event(client)
     sign_in_as(client, DONOR_EMAIL, "Share Donor")

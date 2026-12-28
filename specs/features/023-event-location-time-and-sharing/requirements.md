@@ -39,8 +39,9 @@ scope for "shareable":
 ## Requirements
 - Scheduling a donation event (create, and edit while still `scheduled`)
   requires an **exact address** (the existing `location` field, now
-  documented/labeled as such) and a **time range** — a required start
-  time and end time, validated end > start.
+  documented/labeled as such) and an optional **time range** — if a
+  start and end time are both given, they're validated end > start (made
+  optional by [[../036-optional-donation-event-time/requirements]]).
 - The scheduling form and the edit/view panel for an existing scheduled
   event (`EditDonationEventModal` — opened both from the donor's
   "Scheduled Events" list and the volunteer's "My Assigned Donation

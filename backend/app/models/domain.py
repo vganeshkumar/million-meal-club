@@ -235,8 +235,8 @@ class DonationEvent(CamelModel):
 class CreateDonationEventRequest(BaseModel):
     location: str
     date: str
-    start_time: str
-    end_time: str
+    start_time: str | None = None
+    end_time: str | None = None
     volunteer_id: str | None = None
     kind: str | None = None
     quantity: int | None = None
@@ -276,8 +276,8 @@ class UpdatePartnerCharityRequest(BaseModel):
 class UpdateDonationEventRequest(BaseModel):
     location: str
     date: str
-    start_time: str
-    end_time: str
+    start_time: str | None = None
+    end_time: str | None = None
     kind: str | None = None
     quantity: int | None = None
     delivery_role: Literal["self", "volunteer_needed"] | None = None

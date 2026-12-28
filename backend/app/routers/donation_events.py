@@ -31,6 +31,9 @@ CANT_EDIT_DETAIL = (
     "or cancelled."
 )
 INVALID_TIME_RANGE_DETAIL = "End time must be after start time."
+PARTIAL_TIME_RANGE_DETAIL = (
+    "Start and end time must be provided together, or both left blank."
+)
 
 SITE_BASE_URL = os.environ.get("SITE_BASE_URL", "http://localhost:3000")
 # Static map images come from Geoapify's free-tier Static Maps API — no key
@@ -41,7 +44,13 @@ SITE_BASE_URL = os.environ.get("SITE_BASE_URL", "http://localhost:3000")
 GEOAPIFY_API_KEY = os.environ.get("GEOAPIFY_API_KEY", "")
 
 
-def _validate_time_range(start_time: str, end_time: str) -> None:
+def _validate_time_range(start_time: str | None, end_time: str | None) -> None:
+    if not start_time and not end_time:
+        return
+    if not start_time or not end_time:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=PARTIAL_TIME_RANGE_DETAIL
+        )
     if end_time <= start_time:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail=INVALID_TIME_RANGE_DETAIL
