@@ -17,6 +17,9 @@ import { AdminSignoff } from "@/components/AdminSignoff";
 import { DonorDashboard } from "@/components/DonorDashboard";
 import { VolunteerDashboard } from "@/components/VolunteerDashboard";
 import { Faq } from "@/components/Faq";
+import { Newsletter } from "@/components/Newsletter";
+import { NewsletterDetail } from "@/components/NewsletterDetail";
+import { NEWSLETTER_ISSUES } from "@/lib/newsletters";
 import { Footer } from "@/components/Footer";
 import { SignInModal } from "@/components/SignInModal";
 
@@ -63,23 +66,28 @@ export default function Home() {
   // both land on the same view.
   const charityMatch = /^#charities(?:-(.+))?$/.exec(hash);
   const highlightedCharityId = charityMatch ? (charityMatch[1] ?? null) : null;
+  const newsletterMatch = /^#newsletter-(.+)$/.exec(hash);
+  const newsletterSlug = newsletterMatch ? newsletterMatch[1] : null;
   const view:
     | "home"
     | "donor"
     | "charities"
     | "admin"
     | "my-donations"
-    | "my-volunteering" = donorId
+    | "my-volunteering"
+    | "newsletter" = donorId
     ? "donor"
     : charityMatch
       ? "charities"
-      : hash === "#admin"
-        ? "admin"
-        : hash === "#my-donations"
-          ? "my-donations"
-          : hash === "#my-volunteering"
-            ? "my-volunteering"
-            : "home";
+      : newsletterSlug
+        ? "newsletter"
+        : hash === "#admin"
+          ? "admin"
+          : hash === "#my-donations"
+            ? "my-donations"
+            : hash === "#my-volunteering"
+              ? "my-volunteering"
+              : "home";
 
   useEffect(() => {
     api
@@ -150,6 +158,11 @@ export default function Home() {
     window.location.hash = `charities-${id}`;
   }
 
+  function openNewsletter(slug: string) {
+    window.location.hash = `newsletter-${slug}`;
+    window.scrollTo(0, 0);
+  }
+
   function openAdmin() {
     window.location.hash = "admin";
     window.scrollTo(0, 0);
@@ -202,6 +215,7 @@ export default function Home() {
         isAdminView={view === "admin"}
         isMyDonationsView={view === "my-donations"}
         isMyVolunteeringView={view === "my-volunteering"}
+        isNewsletterView={view === "newsletter"}
         user={user}
         onSignIn={() => setShowAuthModal(true)}
         onSignOut={handleSignOut}
@@ -297,8 +311,18 @@ export default function Home() {
             </>
           )}
 
+          <Newsletter onSelectIssue={openNewsletter} />
+
           <Faq />
         </>
+      )}
+
+      {view === "newsletter" && (
+        <NewsletterDetail
+          issue={
+            NEWSLETTER_ISSUES.find((i) => i.slug === newsletterSlug) ?? null
+          }
+        />
       )}
 
       {view === "donor" && (
